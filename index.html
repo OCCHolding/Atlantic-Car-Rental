@@ -1517,10 +1517,15 @@ function doSub() {
   const fflt = document.getElementById('fflt').value.trim();
   const fstay = document.getElementById('fstay').value.trim();
   const fn  = document.getElementById('fn').value.trim();
-  if (!ff || !fpk || !frt || !fv) {
+  if (!ff || !fpk || !frt || !fv || frt <= fpk) {
     alert('Please fill in your name, pickup and return dates, and vehicle type.');
     return;
   }
+  /* Readable dates for the WhatsApp message, e.g. "Sat, 16 Jan 2027" */
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const fmtD = s => { const [y,m,d] = s.split('-').map(Number); const dt = new Date(Date.UTC(y,m-1,d)); return DAY[dt.getUTCDay()] + ', ' + d + ' ' + MON[m-1] + ' ' + y; };
+  const nDays = Math.round((Date.parse(frt) - Date.parse(fpk)) / 86400000);
   const aoLabels = [];
   if (document.getElementById('ao_air').checked)  aoLabels.push('Airport transfer');
   if (document.getElementById('ao_drv').checked)  aoLabels.push('Private driver for a day');
@@ -1530,8 +1535,9 @@ function doSub() {
     'Name: ' + ff + ' ' + fl + '\n' +
     'Email: ' + (fe || '—') + '\n' +
     'Phone: ' + (fp || '—') + '\n' +
-    'Pickup: ' + fpk + '\n' +
-    'Return: ' + frt + '\n' +
+    'Pickup: ' + fmtD(fpk) + '\n' +
+    'Return: ' + fmtD(frt) + '\n' +
+    'Rental: ' + nDays + (nDays === 1 ? ' day' : ' days') + '\n' +
     'Vehicle: ' + fv + '\n' +
     'Insurance: ' + fins + '\n' +
     'Location: ' + fpl + '\n' +
